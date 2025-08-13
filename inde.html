@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ShareHub — Share Your Creativity</title>
+<style>
+  :root{
+    --bg:#fff; --fg:#0a0a0a; --muted:#6b7280; --line:#111; --card:#fff; --accent:#000; --accent-2:#222; --shadow: 0 10px 30px rgba(0,0,0,.08);
+    --radius: 16px; --radius-sm: 10px; --space: 16px; --maxw: 980px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji"}
+  a{color:inherit}
+  .container{max-width:var(--maxw);margin:0 auto;padding:24px}
+  .center{display:grid;place-items:center;min-height:100dvh;padding:24px}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .row{display:flex;align-items:center;gap:12px}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .headline{font-weight:800;letter-spacing:-.02em}
+  .tag{font-size:14px;color:var(--muted)}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .glass{backdrop-filter:saturate(1.2) blur(6px)}
+  .btn{appearance:none;border:2px solid var(--line);background:var(--accent);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;transition:transform .05s ease, background .2s ease}
+  .btn.secondary{background:transparent;color:var(--fg)}
+  .btn.ghost{background:#f4f4f5;color:#111}
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.6;pointer-events:none}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field input,.field textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;color:#000;outline:none}
+  .field input:focus,.field textarea:focus{box-shadow:0 0 0 4px rgba(0,0,0,.07)}
+  .field textarea{white-space:pre-wrap;font-family:monospace;line-height:1.4}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .col-12{grid-column:span 12}
+  @media(min-width:720px){.col-6{grid-column:span 6}}
+  @media(max-width:719px){.grid{display:flex;flex-direction:column;gap:16px}}
+  .auth-shell{width:min(560px,100%)}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .logo{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;background:#fafafa}
+  .hero{padding:28px}
+  .divider{height:2px;background:var(--line);opacity:.1;margin:10px 0}
+  .error{color:#b00020;font-weight:600}
+
+  /* Prompt cards */
+  .prompt-card{position:relative;padding:16px;border-radius:var(--radius);border:2px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+  .prompt-title{font-weight:800;margin:0 0 6px}
+  .prompt-meta{font-size:14px;color:#111;opacity:.75;margin-bottom:8px}
+  .prompt-desc{white-space:pre-wrap}
+  .prompt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;background:#fafafa}
+
+  /* DnD */
+  .draggable{cursor:grab}
+  .drag-over{outline:3px dashed #000;outline-offset:4px}
+
+  /* Sections */
+  section{display:none}
+  section.active{display:block}
+
+  /* Public header */
+  .public-head{padding:18px 0;border-bottom:2px solid var(--line)}
+
+  /* Enhanced modal for comparisons */
+  .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.3);backdrop-filter:blur(4px);z-index:1000}
+  .modal.show{display:grid}
+  .modal-card{width:min(95vw,1200px);height:min(90vh,800px);background:#fff;border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column}
+
+  /* Improved side scrolling comparison */
+  .comparison-container {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    margin-top:16px;
+  }
+
+  .comparison-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+    flex-shrink:0;
+  }
+
+  .results-scroll-area {
+    flex:1;
+    overflow-x:auto;
+    overflow-y:hidden;
+    /* Hide scrollbar but keep functionality */
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+  }
+  .results-scroll-area::-webkit-scrollbar {
+    display:none;
+  }
+
+  .results-flex-container {
+    display:flex;
+    gap:20px;
+    padding:8px 4px 20px 4px;
+    min-height:100%;
+    align-items:stretch;
+  }
+
+  .result-comparison-card {
+    min-width:350px;
+    max-width:400px;
+    flex-shrink:0;
+    display:flex;
+    flex-direction:column;
+    height:auto;
+  }
+
+  .result-comparison-card .prompt-card {
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    background:#fafafa;
+    border:2px solid #e5e7eb;
+  }
+
+  .result-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+    flex-shrink:0;
+  }
+
+  .result-content {
+    flex:1;
+    white-space:pre-wrap;
+    font-family:ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size:14px;
+    line-height:1.5;
+    overflow-wrap:break-word;
+    word-break:break-word;
+    background:#fff;
+    padding:12px;
+    border-radius:8px;
+    border:1px solid #e5e7eb;
+    margin-top:8px;
+  }
+
+  /* Enhanced textarea for better formatting preservation */
+  .format-preserving-textarea {
+    font-family:ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size:14px;
+    line-height:1.4;
+    white-space:pre;
+    overflow-wrap:break-word;
+    word-break:break-word;
+    resize:vertical;
+    min-height:200px;
+  }
+
+  /* Add Result Form Improvements */
+  .add-result-section {
+    flex-shrink:0;
+    border-top:2px solid #e5e7eb;
+    padding-top:16px;
+    margin-top:16px;
+  }
+
+  /* Scroll indicators */
+  .scroll-indicator {
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    background:rgba(0,0,0,0.7);
+    color:white;
+    border:none;
+    border-radius:50%;
+    width:40px;
+    height:40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    z-index:10;
+    opacity:0;
+    transition:opacity 0.3s ease;
+    font-size:18px;
+    font-weight:bold;
+  }
+
+  .comparison-wrapper {
+    position:relative;
+  }
+
+  .comparison-wrapper:hover .scroll-indicator {
+    opacity:0.8;
+  }
+
+  .scroll-indicator:hover {
+    opacity:1 !important;
+    background:rgba(0,0,0,0.9);
+  }
+
+  .scroll-indicator.left {
+    left:10px;
+  }
+
+  .scroll-indicator.right {
+    right:10px;
+  }
+
+  /* Empty state styling */
+  .empty-results {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:40px 20px;
+    color:#6b7280;
+    font-size:16px;
+    flex:1;
+  }
+
+  .empty-results .icon {
+    font-size:48px;
+    margin-bottom:16px;
+    opacity:0.5;
+  }
+
+  /* Side scrolling for public page */
+  .scroll-container {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+    padding-bottom: 5px;
+  }
+  .scroll-container::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
+  .scroll-content {
+    display: flex;
+    gap: 16px;
+    padding: 4px;
+  }
+  .result-card {
+    min-width: 280px;
+    max-width: 400px;
+    flex: 1;
+  }
+
+  .muted-link{color:#111;opacity:.8;text-decoration:underline}
+
+  .footer-note{margin-top:18px;font-size:12px;color:#666}
+
+  /* Responsive improvements */
+  @media(max-width:768px) {
+    .modal-card {
+      width:95vw;
+      height:95vh;
+      padding:16px;
+    }
+    
+    .result-comparison-card {
+      min-width:300px;
+    }
+    
+    .results-flex-container {
+      gap:16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH SECTION -->
+<section id="auth" class="active">
+  <div class="center">
+    <div class="auth-shell card hero">
+      <div class="brand">
+        <div class="logo">SH</div>
+        <div>
+          <div class="headline" style="font-size:28px">ShareHub</div>
+          <div class="tag">Share Your Creativity – Effortlessly</div>
+        </div>
+      </div>
+
+      <h2 class="headline" style="font-size:22px;margin:10px 0 6px">Welcome Back</h2>
+      <p class="tag" style="margin:0 0 18px">Sign in to access your prompts</p>
+
+      <div class="stack">
+        <div class="field">
+          <label for="email">Enter your email</label>
+          <input id="email" type="email" placeholder="you@example.com" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="password">Enter your password</label>
+          <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div class="row">
+          <button id="btnSignIn" class="btn" style="flex:1">Sign In</button>
+        </div>
+        <div class="divider"></div>
+        <div class="between">
+          <span class="tag">Don't have an account?</span>
+          <button id="btnShowSignup" class="btn secondary">Sign up</button>
+        </div>
+        <div id="authError" class="error" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNUP (inline modal-style card) -->
+<section id="signup">
+  <div class="center">
+    <div class="auth-shell card hero">
+      <div class="brand">
+        <div class="logo">SH</div>
+        <div>
+          <div class="headline" style="font-size:28px">Create your ShareHub</div>
+          <div class="tag">One link to showcase all your prompts</div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="field">
+          <label for="suEmail">Email</label>
+          <input id="suEmail" type="email" placeholder="you@example.com" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="suPassword">Password</label>
+          <input id="suPassword" type="password" placeholder="Choose a password" autocomplete="new-password" />
+        </div>
+        <div class="row">
+          <button id="btnCreate" class="btn" style="flex:1">Create Account</button>
+          <button id="btnBackToLogin" class="btn ghost" style="flex:1">Back</button>
+        </div>
+        <div id="signupError" class="error" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD SECTION -->
+<section id="dash">
+  <div class="container">
+    <header class="between" style="margin-bottom:16px">
+      <div class="brand">
+        <div class="logo">SH</div>
+        <div>
+          <div class="headline" style="font-size:22px">ShareHub</div>
+          <div class="tag" id="welcomeTag">Manage your prompts</div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btnViewPublic" class="btn secondary">Open Public Page</button>
+        <button id="btnCopyLink" class="btn">Copy Public Link</button>
+        <button id="btnLogout" class="btn ghost">Logout</button>
+      </div>
+    </header>
+
+    <div class="stack" style="gap:24px">
+      <div class="col-12">
+        <div class="card" style="padding:16px">
+          <h3 class="headline" style="font-size:18px;margin:0 0 10px">Create Prompt</h3>
+          <div class="grid">
+            <div class="col-12 field"><label>Prompt Title</label><input id="pTitle" placeholder="e.g., Summarize long text into bullets"/></div>
+            <div class="col-6 field"><label>AI Name</label><input id="pAI" placeholder="e.g., ChatGPT, Claude"/></div>
+            <div class="col-6 field"><label>Model Name</label><input id="pModel" placeholder="e.g., GPT-4.1, Sonnet"/></div>
+            <div class="col-12 field"><label>Result Description</label><textarea id="pDesc" rows="4" placeholder="Describe the result users can expect..."></textarea></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button id="btnAdd" class="btn">Add Prompt</button>
+            <button id="btnStartCompare" class="btn secondary">Create & Compare</button>
+            <button id="btnClearForm" class="btn ghost">Clear</button>
+          </div>
+          
+          <!-- Create Mode Comparison Section -->
+          <div id="createCompareSection" style="display:none;margin-top:20px;border-top:2px solid var(--line);padding-top:20px">
+            <div class="between" style="margin-bottom:16px">
+              <h4 class="headline" style="font-size:16px;margin:0">Compare AI Results</h4>
+              <div class="row">
+                <button id="btnAddCreateResult" class="btn">+ Add AI Result</button>
+                <button id="btnFinishCreate" class="btn">Save Prompt</button>
+              </div>
+            </div>
+            
+            <!-- Comparison Table -->
+            <div id="comparisonTable" style="overflow-x:auto;border-radius:12px;border:2px solid var(--line)">
+              <table style="width:100%;min-width:800px;border-collapse:collapse;background:#fff">
+                <thead>
+                  <tr style="background:#f9f9f9;border-bottom:2px solid var(--line)">
+                    <th style="padding:12px;text-align:left;font-weight:700;border-right:1px solid var(--line);min-width:120px">Aspect</th>
+                    <tbody id="comparisonTableBody">
+                      <!-- Dynamic columns will be added here -->
+                    </tbody>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding:12px;font-weight:600;background:#f9f9f9;border-right:1px solid var(--line);border-bottom:1px solid #eee">AI Name</td>
+                    <tbody id="aiNameRow">
+                      <!-- AI names will be populated here -->
+                    </tbody>
+                  </tr>
+                  <tr>
+                    <td style="padding:12px;font-weight:600;background:#f9f9f9;border-right:1px solid var(--line);border-bottom:1px solid #eee">Model</td>
+                    <tbody id="modelRow">
+                      <!-- Model names will be populated here -->
+                    </tbody>
+                  </tr>
+                  <tr>
+                    <td style="padding:12px;font-weight:600;background:#f9f9f9;border-right:1px solid var(--line);vertical-align:top">Output</td>
+                    <tbody id="outputRow">
+                      <!-- Outputs will be populated here -->
+                    </tbody>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- Empty state -->
+            <div id="tableEmptyState" class="empty-results">
+              <div class="icon">📊</div>
+              <h4 style="margin:0 0 8px;font-weight:600">Ready for Comparison Table</h4>
+              <p style="margin:0;max-width:300px">Click "Add AI Result" to start building your comparison table with different AI responses.</p>
+            </div>
+            
+            <!-- Add Result Form for Create Mode -->
+            <div id="createResultForm" class="add-result-section" style="display:none">
+              <h4 class="headline" style="font-size:16px;margin:0 0 12px">Add AI Result for Comparison</h4>
+              <div class="stack">
+                <div class="grid">
+                  <div class="col-6 field"><label>AI Name</label><input id="crAI" placeholder="e.g., ChatGPT, Claude, Gemini"></div>
+                  <div class="col-6 field"><label>Model Name</label><input id="crModel" placeholder="e.g., GPT-4o, Sonnet, Pro"></div>
+                </div>
+                <div class="field">
+                  <label>AI Output/Result</label>
+                  <textarea id="crOutput" rows="8" class="format-preserving-textarea" placeholder="Paste the AI's response here...
+
+Tables, code, and formatting will be preserved exactly as you paste them."></textarea>
+                </div>
+                <div class="row">
+                  <button id="btnSaveCreateResult" class="btn">Add to Comparison</button>
+                  <button id="btnCancelCreateResult" class="btn secondary">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="card" style="padding:16px">
+          <div class="between" style="margin-bottom:8px">
+            <h3 class="headline" style="font-size:18px;margin:0">Your Prompts</h3>
+            <span class="tag" id="countTag">0 items</span>
+          </div>
+          <div id="promptList" class="stack"></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">All data is stored locally on your device using localStorage. For a real multi-device experience, connect to a backend later.</p>
+  </div>
+</section>
+
+<!-- PUBLIC PAGE SECTION -->
+<section id="public">
+  <div class="container">
+    <header class="public-head between">
+      <div class="brand">
+        <div class="logo">SH</div>
+        <div>
+          <div class="headline" style="font-size:22px">ShareHub</div>
+          <div class="tag" id="publicOwner">Prompts by</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="loginFromPublic">Login</button>
+        <button class="btn secondary" id="signupFromPublic">Sign up</button>
+      </div>
+    </header>
+
+    <div style="padding:18px 0">
+      <div id="publicGrid" class="stack" style="gap:24px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editHeading">
+  <div class="modal-card" style="width:min(520px,94%);height:auto;max-height:90vh;overflow-y:auto">
+    <h3 id="editHeading" class="headline" style="font-size:18px;margin-top:0">Edit Prompt</h3>
+    <div class="stack">
+      <div class="field"><label>Prompt Title</label><input id="eTitle"></div>
+      <div class="field"><label>AI Name</label><input id="eAI"></div>
+      <div class="field"><label>Model Name</label><input id="eModel"></div>
+      <div class="field"><label>Result Description</label><textarea id="eDesc" rows="4"></textarea></div>
+      <div class="row">
+        <button id="btnSaveEdit" class="btn">Save</button>
+        <button id="btnCancelEdit" class="btn secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ENHANCED COMPARE MODAL -->
+<div id="compareModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="compareHeading">
+  <div class="modal-card">
+    <div class="between" style="margin-bottom:16px">
+      <h3 id="compareHeading" class="headline" style="font-size:18px;margin:0">AI Results Comparison</h3>
+      <button id="btnCloseCompare" class="btn ghost" style="padding:8px 12px">Close</button>
+    </div>
+    
+    <!-- Prompt Details -->
+    <div id="promptDetails" class="card" style="padding:16px;background:#f9f9f9;margin-bottom:16px;flex-shrink:0"></div>
+    
+    <!-- Comparison Container -->
+    <div class="comparison-container">
+      <div class="comparison-header">
+        <h4 class="headline" style="font-size:16px;margin:0">Side-by-Side Comparison</h4>
+        <button id="btnAddResult" class="btn">+ Add AI Result</button>
+      </div>
+      
+      <!-- Results Display Area -->
+      <div class="comparison-wrapper">
+        <button class="scroll-indicator left" id="scrollLeft">‹</button>
+        <button class="scroll-indicator right" id="scrollRight">›</button>
+        
+        <div id="resultsScrollArea" class="results-scroll-area">
+          <div id="resultsContainer" class="results-flex-container">
+            <!-- Results will be inserted here -->
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Add Result Form -->
+    <div id="addResultForm" class="add-result-section" style="display:none">
+      <h4 class="headline" style="font-size:16px;margin:0 0 12px">Add New AI Result</h4>
+      <div class="stack">
+        <div class="grid">
+          <div class="col-6 field"><label>AI Name</label><input id="rAI" placeholder="e.g., ChatGPT, Claude"></div>
+          <div class="col-6 field"><label>Model Name</label><input id="rModel" placeholder="e.g., GPT-4.1, Sonnet"></div>
+        </div>
+        <div class="field">
+          <label>AI Output</label>
+          <textarea id="rOutput" rows="8" class="format-preserving-textarea" placeholder="Paste the AI's response here... 
+
+Tables, code, and formatting will be preserved exactly as you paste them."></textarea>
+        </div>
+        <div class="row">
+          <button id="btnSaveResult" class="btn">Save Result</button>
+          <button id="btnCancelResult" class="btn secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== Utilities =====
+  const $ = sel => document.querySelector(sel);
+  const on = (el, evt, fn) => el.addEventListener(evt, fn);
+
+  const STORAGE_PREFIX = 'user:'; // user:<email> → { password, prompts: [] }
+  const CURRENT_USER_KEY = 'currentUser';
+
+  const getUser = (email) => JSON.parse(localStorage.getItem(STORAGE_PREFIX + email) || 'null');
+  const setUser = (email, data) => localStorage.setItem(STORAGE_PREFIX + email, JSON.stringify(data));
+  const setCurrent = (email) => localStorage.setItem(CURRENT_USER_KEY, email);
+  const getCurrent = () => localStorage.getItem(CURRENT_USER_KEY);
+  const signOut = () => localStorage.removeItem(CURRENT_USER_KEY);
+
+  const publicLinkFor = (email) => `${location.origin}${location.pathname}#public=${encodeURIComponent(email)}`;
+
+  const switchTo = (id) => {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  };
+
+  const toast = (msg) => {
+    // simple, accessible alert
+    alert(msg);
+  };
+
+  // ===== Auth Flow =====
+  function doSignIn(){
+    const email = $('#email').value.trim().toLowerCase();
+    const pass = $('#password').value;
+    $('#authError').textContent = '';
+    if(!email || !pass){ $('#authError').textContent = 'Please enter email & password.'; return; }
+    const u = getUser(email);
+    if(!u){ $('#authError').textContent = 'Account not found. Please sign up.'; return; }
+    if(u.password !== pass){ $('#authError').textContent = 'Incorrect password.'; return; }
+    setCurrent(email);
+    loadDashboard();
+  }
+
+  function showSignup(){ switchTo('signup'); }
+  function backToLogin(){ switchTo('auth'); }
+
+  function doSignup(){
+    const email = $('#suEmail').value.trim().toLowerCase();
+    const pass = $('#suPassword').value;
+    $('#signupError').textContent = '';
+    if(!email || !pass){ $('#signupError').textContent = 'Enter email & password.'; return; }
+    if(getUser(email)){ $('#signupError').textContent = 'Account already exists.'; return; }
+    setUser(email, { password: pass, prompts: [] });
+    setCurrent(email);
+    loadDashboard();
+  }
+
+  // ===== Dashboard =====
+  let editingIndex = -1; // for modal
+
+  function loadDashboard(){
+    const email = getCurrent();
+    if(!email){ switchTo('auth'); return; }
+    $('#welcomeTag').textContent = email;
+    $('#countTag').textContent = '0 items';
+    renderPromptList();
+    switchTo('dash');
+  }
+
+  function readPrompts(){
+    const email = getCurrent();
+    const u = getUser(email);
+    return u?.prompts || [];
+  }
+  function writePrompts(list){
+    const email = getCurrent();
+    const u = getUser(email);
+    if(!u) return;
+    u.prompts = list;
+    setUser(email, u);
+    $('#countTag').textContent = `${list.length} item${list.length===1?'':'s'}`;
+  }
+
+  function addPrompt(){
+    const title = $('#pTitle').value.trim();
+    const ai = $('#pAI').value.trim();
+    const model = $('#pModel').value.trim();
+    const desc = $('#pDesc').value.trim();
+    if(!title||!ai||!model||!desc){ toast('Please fill all fields.'); return; }
+    const list = readPrompts();
+    list.push({ 
+      title, 
+      ai, 
+      model, 
+      desc, 
+      id: crypto.randomUUID(),
+      timestamp: Date.now(),
+      aiResults: [] // Array to store multiple AI results
+    });
+    writePrompts(list);
+    renderPromptList();
+    clearCreateForm();
+  }
+
+  function clearCreateForm() {
+    $('#pTitle').value = $('#pAI').value = $('#pModel').value = $('#pDesc').value = '';
+    // Reset create mode
+    createModeResults = [];
+    createModeEditingIndex = -1;
+    $('#createCompareSection').style.display = 'none';
+    $('#createResultForm').style.display = 'none';
+    renderCreateResults();
+  }
+
+  // ===== Create Mode Comparison =====
+  function startCreateCompare() {
+    const title = $('#pTitle').value.trim();
+    const ai = $('#pAI').value.trim();
+    const model = $('#pModel').value.trim();
+    const desc = $('#pDesc').value.trim();
+    
+    if(!title||!ai||!model||!desc){ 
+      toast('Please fill all prompt fields first.'); 
+      return; 
+    }
+    
+    $('#createCompareSection').style.display = 'block';
+    renderCreateResults();
+    
+    // Scroll to the compare section
+    $('#createCompareSection').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function renderCreateResults() {
+    const container = $('#createResultsContainer');
+    container.innerHTML = '';
+    
+    if (createModeResults.length === 0) {
+      container.innerHTML = `
+        <div class="empty-results">
+          <div class="icon">🤖</div>
+          <h4 style="margin:0 0 8px;font-weight:600">Ready for AI Results</h4>
+          <p style="margin:0;max-width:300px">Click "Add Result" to start adding different AI responses for comparison.</p>
+        </div>
+      `;
+      $('#createScrollLeft').style.display = 'none';
+      $('#createScrollRight').style.display = 'none';
+      return;
+    }
+
+    // Show scroll indicators
+    updateCreateScrollIndicators();
+    
+    createModeResults.forEach((result, idx) => {
+      const card = document.createElement('div');
+      card.className = 'result-comparison-card';
+      card.innerHTML = `
+        <div class="prompt-card">
+          <div class="result-header">
+            <div>
+              <span class="chip">${escapeHtml(result.ai)}</span>
+              <span class="chip">${escapeHtml(result.model)}</span>
+            </div>
+            <div class="row" style="gap:4px">
+              <button class="btn ghost" data-action="edit-create-result" data-idx="${idx}" style="padding:6px 8px;font-size:12px" title="Edit">✏️</button>
+              <button class="btn ghost" data-action="delete-create-result" data-idx="${idx}" style="padding:6px 8px;font-size:12px" title="Delete">🗑️</button>
+            </div>
+          </div>
+          <div class="result-content">${escapeHtml(result.output)}</div>
+        </div>
+      `;
+      
+      // Add event listeners
+      card.querySelector('[data-action="edit-create-result"]').onclick = () => editCreateResult(idx);
+      card.querySelector('[data-action="delete-create-result"]').onclick = () => deleteCreateResult(idx);
+      
+      container.appendChild(card);
+    });
+  }
+
+  function updateCreateScrollIndicators() {
+    const scrollArea = $('#createResultsArea');
+    const leftBtn = $('#createScrollLeft');
+    const rightBtn = $('#createScrollRight');
+    
+    const updateIndicators = () => {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollArea;
+      leftBtn.style.display = scrollLeft > 10 ? 'flex' : 'none';
+      rightBtn.style.display = scrollLeft < scrollWidth - clientWidth - 10 ? 'flex' : 'none';
+    };
+    
+    setTimeout(updateIndicators, 100);
+    scrollArea.addEventListener('scroll', updateIndicators);
+  }
+
+  function showCreateResultForm() {
+    $('#createResultForm').style.display = 'block';
+    $('#crAI').focus();
+  }
+
+  function hideCreateResultForm() {
+    $('#createResultForm').style.display = 'none';
+    $('#crAI').value = $('#crModel').value = $('#crOutput').value = '';
+    createModeEditingIndex = -1;
+  }
+
+  function saveCreateResult() {
+    const ai = $('#crAI').value.trim();
+    const model = $('#crModel').value.trim();
+    const output = $('#crOutput').value;
+    
+    if(!ai || !model || !output.trim()){
+      toast('Please fill all fields');
+      return;
+    }
+    
+    if (createModeEditingIndex >= 0) {
+      // Editing existing result
+      createModeResults[createModeEditingIndex] = { ai, model, output };
+    } else {
+      // Adding new result
+      createModeResults.push({ ai, model, output });
+    }
+    
+    renderCreateResults();
+    hideCreateResultForm();
+  }
+
+  function editCreateResult(idx) {
+    const result = createModeResults[idx];
+    if (!result) return;
+    
+    $('#crAI').value = result.ai;
+    $('#crModel').value = result.model;
+    $('#crOutput').value = result.output;
+    
+    createModeEditingIndex = idx;
+    showCreateResultForm();
+  }
+
+  function deleteCreateResult(idx) {
+    if (!confirm('Delete this AI result?')) return;
+    createModeResults.splice(idx, 1);
+    renderCreateResults();
+  }
+
+  function finishCreateWithResults() {
+    const title = $('#pTitle').value.trim();
+    const ai = $('#pAI').value.trim();
+    const model = $('#pModel').value.trim();
+    const desc = $('#pDesc').value.trim();
+    
+    if(!title||!ai||!model||!desc){ 
+      toast('Please fill all prompt fields.'); 
+      return; 
+    }
+    
+    const list = readPrompts();
+    list.push({ 
+      title, 
+      ai, 
+      model, 
+      desc, 
+      id: crypto.randomUUID(),
+      timestamp: Date.now(),
+      aiResults: [...createModeResults] // Copy the results
+    });
+    
+    writePrompts(list);
+    renderPromptList();
+    clearCreateForm();
+    
+    toast(`Prompt created with ${createModeResults.length} AI result${createModeResults.length === 1 ? '' : 's'}!`);
+  }
+
+  function scrollCreateResults(direction) {
+    const scrollArea = $('#createResultsArea');
+    const scrollAmount = 300;
+    
+    if (direction === 'left') {
+      scrollArea.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+    } else {
+      scrollArea.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+  }
+
+  function renderPromptList(){
+    const list = readPrompts();
+    // Sort by timestamp (newest first)
+    list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    const wrap = $('#promptList');
+    wrap.innerHTML = '';
+    list.forEach((p, idx)=>{
+      const card = document.createElement('div');
+      card.className = 'prompt-card draggable';
+      card.draggable = true;
+      card.dataset.index = idx;
+      card.innerHTML = `
+        <h4 class="prompt-title">${escapeHtml(p.title)}</h4>
+        <div class="prompt-meta">AI: <span class="chip">${escapeHtml(p.ai)}</span> · Model: <span class="chip">${escapeHtml(p.model)}</span></div>
+        <div class="prompt-desc">${escapeHtml(p.desc)}</div>
+        <div class="prompt-meta" style="margin-top:8px">${p.timestamp ? new Date(p.timestamp).toLocaleString() : 'No date'}</div>
+        <div class="prompt-actions">
+          <button class="btn ghost" data-action="edit">Edit</button>
+          <button class="btn ghost" data-action="compare">Compare AI Results (${p.aiResults?.length || 0})</button>
+          <button class="btn secondary" data-action="delete">Delete</button>
+        </div>`;
+
+      // Actions
+      card.querySelector('[data-action="edit"]').onclick = ()=> openEdit(idx);
+      card.querySelector('[data-action="compare"]').onclick = ()=> openCompare(idx);
+      card.querySelector('[data-action="delete"]').onclick = ()=> deletePrompt(idx);
+
+      // Drag & drop
+      card.addEventListener('dragstart', (e)=>{
+        e.dataTransfer.setData('text/plain', idx.toString());
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      card.addEventListener('dragover', (e)=>{ e.preventDefault(); card.classList.add('drag-over'); });
+      card.addEventListener('dragleave', ()=> card.classList.remove('drag-over'));
+      card.addEventListener('drop', (e)=>{
+        e.preventDefault(); card.classList.remove('drag-over');
+        const from = Number(e.dataTransfer.getData('text/plain'));
+        const to = Number(card.dataset.index);
+        reorder(from, to);
+      });
+
+      wrap.appendChild(card);
+    });
+    $('#countTag').textContent = `${list.length} item${list.length===1?'':'s'}`;
+  }
+
+  function reorder(from, to){
+    if(from===to) return;
+    const list = readPrompts();
+    const [moved] = list.splice(from,1);
+    list.splice(to,0,moved);
+    writePrompts(list);
+    renderPromptList();
+  }
+
+  function deletePrompt(idx){
+    if(!confirm('Delete this prompt?')) return;
+    const list = readPrompts();
+    list.splice(idx,1);
+    writePrompts(list);
+    renderPromptList();
+  }
+
+  // ===== Edit Modal =====
+  function openEdit(idx){
+    editingIndex = idx;
+    const p = readPrompts()[idx];
+    if(!p) return;
+    $('#eTitle').value = p.title; $('#eAI').value = p.ai; $('#eModel').value = p.model; $('#eDesc').value = p.desc;
+    $('#editModal').classList.add('show');
+  }
+  function closeEdit(){ $('#editModal').classList.remove('show'); editingIndex = -1; }
+  function saveEdit(){
+    if(editingIndex<0) return;
+    const list = readPrompts();
+    const p = list[editingIndex];
+    p.title = $('#eTitle').value.trim();
+    p.ai = $('#eAI').value.trim();
+    p.model = $('#eModel').value.trim();
+    p.desc = $('#eDesc').value.trim();
+    writePrompts(list);
+    renderPromptList();
+    closeEdit();
+  }
+
+  // ===== Enhanced Compare Modal =====
+  let compareIndex = -1;
+  
+  function openCompare(idx){
+    compareIndex = idx;
+    const p = readPrompts()[idx];
+    if(!p) return;
+    
+    // Show prompt details
+    $('#promptDetails').innerHTML = `
+      <h4 class="prompt-title" style="margin-bottom:8px">${escapeHtml(p.title)}</h4>
+      <div class="prompt-meta">Original AI: <span class="chip">${escapeHtml(p.ai)}</span> · Model: <span class="chip">${escapeHtml(p.model)}</span></div>
+      <div class="prompt-desc" style="margin-top:8px">${escapeHtml(p.desc)}</div>
+    `;
+    
+    // Reset the add form
+    $('#addResultForm').style.display = 'none';
+    $('#rAI').value = $('#rModel').value = $('#rOutput').value = '';
+    
+    // Clear any editing state
+    delete $('#btnSaveResult').dataset.editing;
+    delete $('#btnSaveResult').dataset.idx;
+    
+    // Render existing results
+    renderResults();
+    
+    $('#compareModal').classList.add('show');
+  }
+  
+  function closeCompare(){
+    $('#compareModal').classList.remove('show');
+    compareIndex = -1;
+  }
+  
+  function renderResults(){
+    if(compareIndex < 0) return;
+    
+    const p = readPrompts()[compareIndex];
+    if(!p) return;
+    
+    const results = p.aiResults || [];
+    const container = $('#resultsContainer');
+    container.innerHTML = '';
+    
+    if(results.length === 0){
+      container.innerHTML = `
+        <div class="empty-results">
+          <div class="icon">🤖</div>
+          <h4 style="margin:0 0 8px;font-weight:600">No AI results yet</h4>
+          <p style="margin:0;max-width:300px">Add different AI responses to compare their outputs side by side. Perfect for testing prompt effectiveness!</p>
+        </div>
+      `;
+      // Hide scroll indicators when empty
+      $('#scrollLeft').style.display = 'none';
+      $('#scrollRight').style.display = 'none';
+      return;
+    }
+    
+    // Show scroll indicators when there are results
+    updateScrollIndicators();
+    
+    results.forEach((result, idx) => {
+      const card = document.createElement('div');
+      card.className = 'result-comparison-card';
+      card.innerHTML = `
+        <div class="prompt-card">
+          <div class="result-header">
+            <div>
+              <span class="chip">${escapeHtml(result.ai)}</span>
+              <span class="chip">${escapeHtml(result.model)}</span>
+            </div>
+            <div class="row" style="gap:4px">
+              <button class="btn ghost" data-action="edit-result" data-idx="${idx}" style="padding:6px 8px;font-size:12px" title="Edit">✏️</button>
+              <button class="btn ghost" data-action="delete-result" data-idx="${idx}" style="padding:6px 8px;font-size:12px" title="Delete">🗑️</button>
+            </div>
+          </div>
+          <div class="result-content">${escapeHtml(result.output)}</div>
+        </div>
+      `;
+      
+      // Add event listeners
+      card.querySelector('[data-action="edit-result"]').onclick = () => editResult(idx);
+      card.querySelector('[data-action="delete-result"]').onclick = () => deleteResult(idx);
+      
+      container.appendChild(card);
+    });
+  }
+
+  function updateScrollIndicators() {
+    const scrollArea = $('#resultsScrollArea');
+    const leftBtn = $('#scrollLeft');
+    const rightBtn = $('#scrollRight');
+    
+    // Show/hide indicators based on scroll position
+    const updateIndicators = () => {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollArea;
+      leftBtn.style.display = scrollLeft > 10 ? 'flex' : 'none';
+      rightBtn.style.display = scrollLeft < scrollWidth - clientWidth - 10 ? 'flex' : 'none';
+    };
+    
+    // Update immediately
+    setTimeout(updateIndicators, 100);
+    
+    // Update on scroll
+    scrollArea.addEventListener('scroll', updateIndicators);
+  }
+  
+  function showAddResultForm(){
+    $('#addResultForm').style.display = 'block';
+    $('#rAI').focus();
+  }
+  
+  function hideAddResultForm(){
+    $('#addResultForm').style.display = 'none';
+    $('#rAI').value = $('#rModel').value = $('#rOutput').value = '';
+    // Clear any editing state
+    delete $('#btnSaveResult').dataset.editing;
+    delete $('#btnSaveResult').dataset.idx;
+  }
+  
+  function saveResult(){
+    if(compareIndex < 0) return;
+    
+    const ai = $('#rAI').value.trim();
+    const model = $('#rModel').value.trim();
+    const output = $('#rOutput').value; // Don't trim to preserve formatting
+    
+    if(!ai || !model || !output.trim()){
+      toast('Please fill all fields');
+      return;
+    }
+    
+    const list = readPrompts();
+    const p = list[compareIndex];
+    
+    if(!p.aiResults) p.aiResults = [];
+    
+    // If we're editing, update the existing result
+    if($('#btnSaveResult').dataset.editing){
+      const idx = parseInt($('#btnSaveResult').dataset.idx);
+      p.aiResults[idx] = { ai, model, output };
+    } else {
+      // Otherwise add a new result
+      p.aiResults.push({ ai, model, output });
+    }
+    
+    writePrompts(list);
+    renderPromptList(); // Update the count in the main list
+    renderResults();
+    hideAddResultForm();
+  }
+  
+  function editResult(idx){
+    if(compareIndex < 0) return;
+    
+    const list = readPrompts();
+    const p = list[compareIndex];
+    const result = p.aiResults[idx];
+    
+    if(!result) return;
+    
+    $('#rAI').value = result.ai;
+    $('#rModel').value = result.model;
+    $('#rOutput').value = result.output;
+    
+    $('#btnSaveResult').dataset.editing = 'true';
+    $('#btnSaveResult').dataset.idx = idx;
+    
+    showAddResultForm();
+  }
+  
+  function deleteResult(idx){
+    if(compareIndex < 0) return;
+    if(!confirm('Delete this AI result?')) return;
+    
+    const list = readPrompts();
+    const p = list[compareIndex];
+    
+    p.aiResults.splice(idx, 1);
+    writePrompts(list);
+    renderPromptList(); // Update the count in the main list
+    renderResults();
+  }
+
+  // ===== Scroll Controls =====
+  function scrollResults(direction) {
+    const scrollArea = $('#resultsScrollArea');
+    const scrollAmount = 300; // pixels to scroll
+    
+    if (direction === 'left') {
+      scrollArea.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+    } else {
+      scrollArea.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+  }
+
+  // ===== Public Page =====
+  function openPublicPage(email){
+    location.hash = `public=${encodeURIComponent(email)}`;
+  }
+
+  function renderPublic(email){
+    $('#publicOwner').textContent = `Prompts by ${email}`;
+    const u = getUser(email);
+    const grid = $('#publicGrid');
+    grid.innerHTML = '';
+    if(!u || !u.prompts || !u.prompts.length){
+      const empty = document.createElement('p');
+      empty.textContent = 'No prompts yet.';
+      grid.appendChild(empty);
+      return;
+    }
+    // Sort by timestamp (newest first)
+    const sortedPrompts = [...u.prompts].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    
+    // Build stack (horizontal layout)
+    sortedPrompts.forEach(p=>{
+      const cell = document.createElement('div');
+      cell.className = 'col-12';
+      
+      let aiResultsHtml = '';
+      if(p.aiResults && p.aiResults.length > 0) {
+        aiResultsHtml = `
+          <div style="margin-top:16px">
+            <h5 class="headline" style="font-size:14px;margin:0 0 8px">AI Results Comparison</h5>
+            <div class="scroll-container">
+              <div class="scroll-content">
+        `;
+        
+        p.aiResults.forEach(result => {
+          aiResultsHtml += `
+            <div class="result-card">
+              <div class="prompt-card" style="background:#f9f9f9">
+                <div>
+                  <span class="chip">${escapeHtml(result.ai)}</span>
+                  <span class="chip">${escapeHtml(result.model)}</span>
+                </div>
+                <div class="result-content" style="margin-top:10px;white-space:pre-wrap;font-family:ui-monospace, monospace;font-size:13px">${escapeHtml(result.output)}</div>
+              </div>
+            </div>
+          `;
+        });
+        
+        aiResultsHtml += '</div></div></div>';
+      }
+      
+      cell.innerHTML = `
+        <div class="prompt-card">
+          <h4 class="prompt-title">${escapeHtml(p.title)}</h4>
+          <div class="prompt-meta">AI: <span class="chip">${escapeHtml(p.ai)}</span> · Model: <span class="chip">${escapeHtml(p.model)}</span></div>
+          <div class="prompt-meta" style="margin-top:4px">${p.timestamp ? new Date(p.timestamp).toLocaleString() : 'No date'}</div>
+          <div class="prompt-desc">${escapeHtml(p.desc)}</div>
+          ${aiResultsHtml}
+        </div>`;
+      grid.appendChild(cell);
+    });
+  }
+
+  // ===== Helpers =====
+  function escapeHtml(str){
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, (c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  }
+
+  // ===== Enhanced Paste Handler =====
+  function setupPasteHandler() {
+    // Setup for compare modal textarea
+    const textarea = $('#rOutput');
+    if (textarea) {
+      setupTextareaPaste(textarea);
+    }
+    
+    // Setup for create mode textarea
+    const createTextarea = $('#crOutput');
+    if (createTextarea) {
+      setupTextareaPaste(createTextarea);
+    }
+  }
+  
+  function setupTextareaPaste(textarea) {
+    textarea.addEventListener('paste', function(e) {
+      // Don't prevent default - let the browser handle the paste
+      // This preserves formatting including tables, code blocks, etc.
+      
+      // Optional: You can add custom handling here if needed
+      setTimeout(() => {
+        // The pasted content is now in the textarea
+        // You could add any post-paste processing here
+      }, 10);
+    });
+    
+    // Also handle input to maintain formatting
+    textarea.addEventListener('input', function(e) {
+      // Preserve the cursor position and formatting
+      const start = this.selectionStart;
+      const end = this.selectionEnd;
+      
+      // Auto-expand textarea height if needed
+      this.style.height = 'auto';
+      this.style.height = Math.max(200, this.scrollHeight) + 'px';
+      
+      // Restore cursor position
+      this.setSelectionRange(start, end);
+    });
+  }
+
+  // ===== Event Wiring =====
+  on($('#btnShowSignup'),'click', showSignup);
+  on($('#btnBackToLogin'),'click', backToLogin);
+  on($('#btnSignIn'),'click', doSignIn);
+  on($('#btnCreate'),'click', doSignup);
+
+  on($('#btnLogout'),'click', ()=>{ signOut(); switchTo('auth'); });
+  on($('#btnAdd'),'click', addPrompt);
+  on($('#btnStartCompare'),'click', startCreateCompare);
+  on($('#btnClearForm'),'click', clearCreateForm);
+
+  // Create mode comparison events
+  on($('#btnAddCreateResult'),'click', showCreateResultForm);
+  on($('#btnSaveCreateResult'),'click', saveCreateResult);
+  on($('#btnCancelCreateResult'),'click', hideCreateResultForm);
+  on($('#btnFinishCreate'),'click', finishCreateWithResults);
+  on($('#createScrollLeft'),'click', ()=> scrollCreateResults('left'));
+  on($('#createScrollRight'),'click', ()=> scrollCreateResults('right'));
+
+  on($('#btnCopyLink'),'click', ()=>{
+    const email = getCurrent();
+    const link = publicLinkFor(email);
+    navigator.clipboard.writeText(link).then(()=> toast('Public link copied!')); 
+  });
+  on($('#btnViewPublic'),'click', ()=> openPublicPage(getCurrent()));
+
+  on($('#btnSaveEdit'),'click', saveEdit);
+  on($('#btnCancelEdit'),'click', closeEdit);
+  on($('#editModal'), 'click', (e)=>{ if(e.target.id==='editModal') closeEdit(); });
+  
+  // Enhanced compare modal events
+  on($('#btnCloseCompare'),'click', closeCompare);
+  on($('#compareModal'), 'click', (e)=>{ if(e.target.id==='compareModal') closeCompare(); });
+  on($('#btnAddResult'),'click', showAddResultForm);
+  on($('#btnSaveResult'),'click', saveResult);
+  on($('#btnCancelResult'),'click', hideAddResultForm);
+
+  // Scroll control events
+  on($('#scrollLeft'),'click', ()=> scrollResults('left'));
+  on($('#scrollRight'),'click', ()=> scrollResults('right'));
+
+  on($('#loginFromPublic'),'click', ()=>{ history.pushState({},'', location.pathname); switchTo('auth'); });
+  on($('#signupFromPublic'),'click', ()=>{ history.pushState({},'', location.pathname); switchTo('signup'); });
+
+  // Handle hash routing
+  function handleRoute(){
+    const h = location.hash;
+    if(h.startsWith('#public=')){
+      const email = decodeURIComponent(h.split('=')[1]||'').toLowerCase();
+      switchTo('public');
+      renderPublic(email);
+    } else {
+      // default: if logged in → dash, else → auth
+      const cur = getCurrent();
+      if(cur) { switchTo('dash'); renderPromptList(); $('#welcomeTag').textContent = cur; }
+      else { switchTo('auth'); }
+    }
+  }
+  window.addEventListener('hashchange', handleRoute);
+
+  // Initial boot
+  handleRoute();
+  
+  // Setup paste handler only when needed
+  const originalOpenCompare = openCompare;
+  openCompare = function(idx) {
+    originalOpenCompare(idx);
+    // Setup paste handler after modal is shown
+    setTimeout(setupPasteHandler, 100);
+  };
+  
+  // Setup paste handler for create mode when form is shown
+  const originalShowCreateResultForm = showCreateResultForm;
+  showCreateResultForm = function() {
+    originalShowCreateResultForm();
+    // Setup paste handler after form is shown
+    setTimeout(setupPasteHandler, 100);
+  };
+</script>
+</body>
+</html>
